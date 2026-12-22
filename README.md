@@ -119,6 +119,9 @@ cargo lab add                     # one more node joins
 cargo lab down
 ```
 
+`cargo lab ui` serves a web page with the same functions:
+click a link to cut it or a node to stop it, and watch what the other nodes notice.
+
 The nodes have no control plane, so they can disagree. `status` asks each of them:
 
 ```

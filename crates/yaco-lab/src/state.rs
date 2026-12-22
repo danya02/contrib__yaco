@@ -1,6 +1,6 @@
 //! The state of the lab: which nodes exist and which links are broken.
 //!
-//! It is one JSON file, so that separate commands (and later a web UI) work on the same lab.
+//! It is one JSON file, so that separate commands and the web UI work on the same lab.
 //! Every node also has a directory with its agent config and its firewall rules,
 //! which its container mounts read-only at `/lab`.
 //! A container loses its firewall rules when it stops, and loads them again from the file.

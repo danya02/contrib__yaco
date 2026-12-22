@@ -78,6 +78,11 @@ enum Command {
         a: Option<NodeId>,
         b: Option<NodeId>,
     },
+    /// Serve a web UI for the lab on localhost
+    Ui {
+        #[arg(long, default_value_t = 7290)]
+        port: u16,
+    },
     /// Show the log of a node
     Logs {
         node: NodeId,
@@ -167,6 +172,7 @@ fn main() -> anyhow::Result<()> {
             state.faults.clear();
             Ok(())
         })?,
+        Command::Ui { port } => yaco_lab::ui::serve(lab, port)?,
         Command::Logs { node, follow } => lab.logs(node, follow)?,
     }
     Ok(())

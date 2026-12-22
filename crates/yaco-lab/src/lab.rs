@@ -165,7 +165,10 @@ impl Lab {
     }
 
     pub fn status(&self) -> anyhow::Result<Status> {
-        Status::collect(&self.store.load()?)
+        let mut status = Status::collect(&self.store.load()?)?;
+        // The links can have changed while the nodes answered.
+        status.faults = self.store.load()?.faults;
+        Ok(status)
     }
 
     /// Waits until all running nodes see and reach each other (`Status::is_settled`).
