@@ -101,6 +101,53 @@ start a shell in a new user and network namespace:
 unshare --user --map-root-user --net sh
 ```
 
+## Demo lab
+
+`yaco-lab` runs a cluster in local Docker containers,
+to see how it copes with broken links and lost nodes. It needs Docker with BuildKit.
+
+```sh
+cargo lab up 3                    # build the agent in Docker and start n1, n2 and n3
+cargo lab status                  # what every node sees
+cargo lab cut n1 n2               # cut one link
+cargo lab loss n1 n3 30 --one-way # lose 30% of the packets from n1 to n3
+cargo lab partition n1,n2 / n3    # split the cluster
+cargo lab heal                    # repair all links
+cargo lab kill n2                 # a power cut. `stop` leaves gracefully, `pause` freezes
+cargo lab start n2
+cargo lab add                     # one more node joins
+cargo lab down
+```
+
+The nodes have no control plane, so they can disagree. `status` asks each of them:
+
+```
+NODE  STATE     MESH IP       n1     n2     n3
+n1    running   10.42.107.91  .      live!  live
+n2    running   10.42.17.102  live!  .      live
+n3    running   10.42.15.26   live   live   .
+
+A row is what one node sees. "!": it cannot reach that node directly.
+Broken links:
+  n1 <-> n2: cut
+```
+
+Here gossip between n1 and n2 goes through n3, so they are live for each other,
+but the mesh does not relay other traffic.
+
+- Links break outside the mesh, between the public addresses, and stay broken when a node restarts.
+- Every node has all others as seeds, so a restarted node joins again.
+  After all nodes were down, start the first one with `cargo lab start n1 --new-cluster`.
+- `cargo lab up --agent target/debug/yaco-agent` uses an agent built on the host, which is faster.
+  The C library of the host must not be newer than the one in the image.
+- `status --json` and `wait` are for scripts.
+
+The test of the lab needs Docker, so it is ignored by default:
+
+```sh
+cargo test -p yaco-lab --test docker -- --ignored
+```
+
 ## Node API
 
 Every node serves the node API on its mesh IP (TCP 7284).

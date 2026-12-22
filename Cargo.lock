@@ -2292,6 +2292,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "yaco-lab"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "rand",
+ "serde",
+ "serde_json",
+ "yaco-agent",
+ "yaco-api",
+]
+
+[[package]]
 name = "yoke"
 version = "0.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
